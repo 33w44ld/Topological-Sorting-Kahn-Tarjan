@@ -76,15 +76,21 @@ class TableGraph(Graph):
         return [v for start, v in self.edges if start == u]
 
 def create_graph(raw_data, rep_type):
-    """Fabryka tworząca odpowiedni obiekt grafu."""
-    nodes = len(raw_data) if isinstance(raw_data, (list, dict)) else 0
+    """Fabryka tworząca odpowiedni obiekt grafu z automatyczną konwersją."""
+    nodes = len(raw_data)
     
     if rep_type == "matrix":
         return MatrixGraph(nodes, raw_data)
+    
     elif rep_type == "list":
-        # Tutaj ewentualna konwersja jeśli raw_data to macierz
-        return ListGraph(nodes, raw_data)
+        # Konwersja macierzy na słownik (listę sąsiedztwa)
+        adj_dict = {}
+        for i in range(nodes):
+            adj_dict[i] = [j for j, val in enumerate(raw_data[i]) if val == 1]
+        return ListGraph(nodes, adj_dict)
+    
     elif rep_type == "table":
         return TableGraph(nodes, raw_data)
+    
     else:
         raise ValueError(f"Nieznana reprezentacja: {rep_type}")
