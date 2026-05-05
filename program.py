@@ -81,6 +81,16 @@ def main():
                 # Miejsce na implementację kolegi (Zadanie 4 i 5)
                 import algorithms
                 algorithms.run(graph, cmd)
+            elif cmd == "help":
+                print("\nDostępne komendy:")
+                print("  print  - wypisuje graf w aktualnej reprezentacji")
+                print("  find   - sprawdza czy istnieje krawędź między wierzchołkami")
+                print("  export - generuje kod TikZ do LaTeXa")
+                print("  bfs    - uruchamia przeszukiwanie wszerz (część kolegi)")
+                print("  dfs    - uruchamia przeszukiwanie w głąb (część kolegi)")
+                print("  kahn   - sortowanie topologiczne algorytmem Kahna (część kolegi)")
+                print("  tarjan - sortowanie topologiczne algorytmem Tarjana (część kolegi)")
+                print("  exit   - kończy działanie programu\n")
             else:
                 print("Błąd: Nieznana akcja.")
                 
