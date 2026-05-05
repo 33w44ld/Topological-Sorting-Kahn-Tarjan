@@ -12,32 +12,32 @@ def main():
     raw_data = None
 
     try:
-        if mode == "--generate":
-            # Zadanie 1: Generowanie grafu na podstawie parametrów
+        if "--generate" in sys.argv:
             nodes = int(input("nodes> "))
-            saturation = float(input("saturation> "))
+            sat_input = float(input("saturation> "))  
+            if not (0 <= sat_input <= 100):
+                print("Błąd: Nasycenie musi być w przedziale od 0 do 100.")
+                sys.exit(1) 
+            sat = sat_input / 100.0 
+            raw_data = gen.generate_dag(nodes, sat)
             
-            # Zadanie 2: Odporność na błędy - walidacja zakresów
-            if nodes <= 0:
-                print("Błąd: Liczba wierzchołków musi być większa od 0.")
-                sys.exit(1)
-            if not (0 <= saturation <= 1):
-                print("Błąd: Nasycenie musi być w przedziale [0, 1].")
-                sys.exit(1)
-                
-            raw_data = gen.generate_dag(nodes, saturation)
 
-        elif mode == "--user-provided":
-            # Zadanie 1: Wczytywanie danych (obsługa heredoc)
-            try:
-                nodes_input = input("nodes> ")
-                if not nodes_input.strip():
-                    raise ValueError("Brak danych wejściowych.")
-                nodes = int(nodes_input)
-                raw_data = gen.load_from_user(nodes)
-            except EOFError:
-                print("\nBłąd: Przedwczesny koniec strumienia danych (Heredoc Error).")
-                sys.exit(1)
+        elif "--user-provided" in sys.argv:
+            nodes = int(input("nodes> "))
+            raw_data = []
+            for i in range(nodes):
+                # Wyświetlamy i+1 (np. 1>), ale wczytujemy liczby
+                line = input(f"{i+1}> ").split()
+                # Zamieniamy wpisane liczby na inty i odejmujemy 1, 
+                # żeby wewnątrz programu wierzchołek '1' był indeksem '0'
+                neighbors = [int(x) - 1 for x in line]
+                
+                # Tworzymy wiersz macierzy (same zera)
+                row = [0] * nodes
+                for v in neighbors:
+                    if 0 <= v < nodes:
+                        row[v] = 1
+                raw_data.append(row)
 
         else:
             print(f"Błąd: Nieznany tryb '{mode}'.")
@@ -66,13 +66,13 @@ def main():
             elif cmd == "print":
                 graph.print_me() # Zadanie 2: Wypisanie reprezentacji
             elif cmd == "find":
-                # Zadanie 3: Wyszukiwanie krawędzi
-                u = int(input("from> "))
-                v = int(input("to> "))
+                u = int(input("from> ")) - 1 # odejmujemy 1
+                v = int(input("to> ")) - 1   # odejmujemy 1
+                print(graph.find_edge(u, v))
                 if graph.find_edge(u, v):
-                    print(f"True: edge ({u},{v}) exists in the Graph.")
+                    print(f"True: edge ({u+1},{v+1}) exists in the Graph.")
                 else:
-                    print(f"False: edge ({u},{v}) does not exist in the Graph.")
+                    print(f"False: edge ({u+1},{v+1}) does not exist in the Graph.")
             elif cmd == "export":
                 # Zadanie dodatkowe: TikZ
                 import graph_export

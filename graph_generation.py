@@ -21,18 +21,3 @@ def generate_dag(nodes, saturation):
         matrix[u][v] = 1
         
     return matrix
-
-def load_from_user(nodes):
-    """
-    Wczytuje listę następników (obsługa heredoc / stdin).
-    Zwraca strukturę, którą potem skonwertujemy.
-    """
-    adj_list = {}
-    for i in range(nodes):
-        line = input(f"{i}> ").strip()
-        if line:
-            # Zakładamy, że następnicy są oddzieleni spacjami
-            adj_list[i] = [int(x) for x in line.split()]
-        else:
-            adj_list[i] = []
-    return adj_list
