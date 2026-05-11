@@ -42,7 +42,7 @@ EOF
 $(cat $tmpFile)
 $normal============================[usr/bin/time]=====================$green
 time = $(echo $time) seconds | memory used = $(echo $mem) KBi
-Saved to $(basename $routine)_benchmark_time.csv $(basename $routine)_benchmark_memory.csv
+Saved to results/$(basename $routine)_benchmark_time.csv results/$(basename $routine)_benchmark_memory.csv
 
 $normal
 EOF
