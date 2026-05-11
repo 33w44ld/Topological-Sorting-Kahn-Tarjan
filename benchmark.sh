@@ -7,23 +7,28 @@ normal=$(tput sgr0)
 
 for representation in "representations/"*; do
     for routine in "routines/"*; do
-        for benchmark in "benchmark/generate."*; do #Using file extensions to denote instance size, since extracting extension is trivial in Linux
-            instance_size=${benchmark##*.}
+        for benchmark_file in "benchmark/generate."*; do 
+            instance_size=${benchmark_file##*.}
+            
             #Initial log - before program completion
-            tmpLogFile=$(mktemp) #tmpfile to allow for pretty colors using printf
+            tmpLogFile=$(mktemp) 
             cat > $tmpLogFile <<EOF
 $normal============================[INSTANCE SIZE $instance_size]============================$green
 Running the $routine benchmark for $representation. 
 $normal============================[Input]============================$gray
-$(cat  $representation $benchmark $routine <(echo $instance_size) <(echo exit))
+$(cat $benchmark_file $representation $routine <(echo exit))
 $normal============================[Program Output]===================$teal 
 
 EOF
-            printf "$(more $tmpLogFile)" #printf allows for pretty colors
-            tmpFile=$(mktemp) #saving to tmp file so it can be logged in follow up log
-            run_project="python3 ../../mit3r/03_Graphs/main.py -generate"
-            #Please note that <(echo $instance_size) is unnecesarry for routines kahn_sort and tarjan_sort, but the program should ignore invalid `actions`.
-            result=$(/usr/bin/time -f "%S|%M" $run_project < <(cat $representation $benchmark $routine <(echo $instance_size) <(echo exit)) 2>&1 >$tmpFile)
+            printf "$(more $tmpLogFile)" 
+            tmpFile=$(mktemp) 
+            
+            # Wskazanie na Twój program w tym samym folderze
+            run_project="./program --generate"
+            
+            # Uruchomienie z mierzeniem czasu
+            result=$(/usr/bin/time -f "%S|%M" $run_project < <(cat $benchmark_file $representation $routine <(echo exit)) 2>&1 >$tmpFile)
+            
             mem=${result##*|}
             time=${result%|*}
 
@@ -41,7 +46,7 @@ Saved to $(basename $routine)_benchmark_time.csv $(basename $routine)_benchmark_
 
 $normal
 EOF
-        printf "$(more $tmpLogFile)" #printf allows for pretty colors
+        printf "$(more $tmpLogFile)" 
 
         done
     done
