@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+import argparse
+import sys
+import graph_generation as gen
+import graph_representation as rep
+
+def print_help():
+    print("Help \tShow this message")
+    print("Print \tPrint the graph in chosen representation")
+    print("Find \tCheck if edge exists between two nodes")
+    print("Breath-first search \tRun BFS algorithm")
+    print("Depth-first search \tRun DFS algorithm")
+    print("Kahn \tRun Kahn's topological sort")
+    print("Tarjan \tRun Tarjan's topological sort")
+    print("Export \tExport the graph to tikzpicture")
+    print("Exit \tExits the program (same as Ctrl+D)")
+
+def main():
+    parser = argparse.ArgumentParser(description="Projekt 3 - Algorytmy i Grafy")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--generate", action="store_true", help="Wygeneruj spójny DAG")
+    group.add_argument("--user-provided", action="store_true", help="Wczytaj graf od użytkownika")
+    args = parser.parse_args()
+
+    try:
+        raw_data = None
+        nodes = 0
+
+        # -------------- Zadanie 1: Budowanie grafu -------------- #
+        if args.generate:
+            nodes_input = input("nodes> ").strip()
+            sat_input = input("saturation> ").strip()
+            nodes = int(nodes_input)
+            sat = float(sat_input) / 100.0
+            
+            if not (0 <= sat <= 1):
+                print("Błąd: Nasycenie musi być w przedziale od 0 do 100.")
+                sys.exit(1)
+                
+            raw_data = gen.generate_dag(nodes, sat)
+
+        elif args.user_provided:
+            nodes_input = input("nodes> ").strip()
+            nodes = int(nodes_input)
+            raw_data = []
+            
+            for i in range(nodes):
+                line = input(f"{i+1}> ").split()
+                neighbors = [int(x) - 1 for x in line]
+                row = [0] * nodes
+                for v in neighbors:
+                    if 0 <= v < nodes:
+                        row[v] = 1
+                raw_data.append(row)
+
+        # -------------- Zadanie 2: Wybór reprezentacji -------------- #
+        rep_type = input("representation> ").strip().lower()
+        graph = rep.create_graph(raw_data, rep_type)
+
+        # -------------- Główna pętla programu -------------- #
+        while True:
+            action_input = input("action> ").strip()
+            action = action_input.lower()  
+
+            if action == "help":
+                print_help()
+            elif action == "print":
+                graph.print_me()
+            elif action == "find":
+                u = int(input("from> ")) - 1
+                v = int(input("to> ")) - 1
+                if graph.find_edge(u, v):
+                    print(f"True: edge ({u+1},{v+1}) exists in the Graph.")
+                else:
+                    print(f"False: edge ({u+1},{v+1}) does not exist in the Graph.")
+            elif action == "breath-first search":
+                import bfs
+                wynik = bfs.run_bfs(graph, 0)
+                print("-".join(map(str, wynik)))
+            elif action == "depth-first search":
+                import dfs
+                wynik = dfs.run_dfs(graph, 0)
+                print("-".join(map(str, wynik)))
+            elif action == "kahn":
+                import kahn
+                try:
+                    wynik = kahn.run_kahn(graph)
+                    print("-".join(map(str, wynik)))
+                except ValueError as e:
+                    print(e)
+            elif action == "tarjan":
+                import tarjan
+                try:
+                    wynik = tarjan.run_tarjan(graph)
+                    print("-".join(map(str, wynik)))
+                except ValueError as e:
+                    print(e)
+            elif action == "export":
+                import graph_export
+                graph_export.to_tikz(graph)
+            elif action in ["exit", ""]:
+                break
+            else:
+                pass  
+
+    except ValueError as e:
+        print(f"Błąd danych wejściowych: {e}")
+        sys.exit(1)
+    except EOFError:
+        pass
+    except KeyboardInterrupt:
+        print()
+        
+if __name__ == "__main__":
+    main()

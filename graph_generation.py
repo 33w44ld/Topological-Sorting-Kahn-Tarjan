@@ -13,7 +13,6 @@ def generate_dag(nodes, saturation):
         for j in range(i + 1, nodes):
             possible_edges.append((i, j))
             
-    # Losujemy krawędzie zgodnie z nasyceniem
     num_to_add = int(len(possible_edges) * saturation)
     edges_to_add = random.sample(possible_edges, num_to_add)
     

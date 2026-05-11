@@ -47,8 +47,7 @@ class ListGraph(Graph):
 
     def find_edge(self, u, v):
         return v in self.adj_list.get(u, [])
-
-    # POPRAWIONE WCIĘCIE: teraz print_me należy do klasy
+    
     def print_me(self):
         for u, neighbors in self.adj_list.items():
             # Tłumaczenie indeksów na 1, 2, 3...
@@ -77,10 +76,8 @@ class TableGraph(Graph):
 
     def print_me(self):
         print("-----------------------")
-        # Sortujemy dla ładnego wyglądu
         sorted_edges = sorted(self.edges)
         for i, (u, v) in enumerate(sorted_edges):
-            # Tłumaczenie na 1-based indexing dla spójności
             print(f"{i+1:2}. [ {u+1} -> {v+1} ]")
         print("-----------------------\n")
 
